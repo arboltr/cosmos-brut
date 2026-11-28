@@ -68,6 +68,11 @@ const dom = {
   aiChatForm: document.getElementById('ai-chat-form'),
   aiUserQuestion: document.getElementById('ai-user-question'),
 
+  // Botón y controles de ASTRO-IA
+  openAstroIaBtn: document.getElementById('open-astro-ia-btn'),
+  aiQuickPrompts: document.getElementById('ai-quick-prompts'),
+  aiStatusIndicator: document.getElementById('ai-status-indicator'),
+
   // Modal Auth
   authModal: document.getElementById('auth-modal'),
   closeAuthModal: document.getElementById('close-auth-modal'),
@@ -82,6 +87,7 @@ const dom = {
    INICIALIZACIÓN Y ANIMACIONES DE SCROLL
    ========================================================= */
 document.addEventListener('DOMContentLoaded', () => {
+  try { localStorage.removeItem('cosmos_gemini_api_key'); } catch (e) {}
   initScrollReveal();
   bindEvents();
   initAuthSession();
@@ -159,11 +165,16 @@ function bindEvents() {
 
   // Botones del Hero APOD
   dom.apodInspectBtn.addEventListener('click', () => {
-    if (state.apodItem) openInspectModal(state.apodItem);
+    if (state.apodItem) openAstroIAModal(state.apodItem, false);
   });
 
   dom.apodSaveBtn.addEventListener('click', () => {
     if (state.apodItem) saveDiscoveryToLogbook(state.apodItem);
+  });
+
+  // Botón principal de ASTRO-IA en la cabecera (Soporte & Copiloto)
+  dom.openAstroIaBtn?.addEventListener('click', () => {
+    openAstroIAModal(null, true);
   });
 
   // Cierre de modales (botón, clic en fondo o tecla Escape)
@@ -184,9 +195,7 @@ function bindEvents() {
   });
 
   // Prompts rápidos de Astro-IA
-  dom.aiPresets.forEach((btn) => {
-    btn.addEventListener('click', () => askAstroAI(btn.dataset.prompt));
-  });
+  bindAiPresetEvents();
 
   // Chat libre de Astro-IA
   dom.aiChatForm.addEventListener('submit', (e) => {
@@ -350,74 +359,198 @@ function createDiscoveryCard(item, index) {
 }
 
 /* =========================================================
-   INTELIGENCIA ARTIFICIAL: MODAL E INTEGRACIÓN CON BACKEND
+   INTELIGENCIA ARTIFICIAL: COPILOTO ASTRO-IA Y SOPORTE
+   Integración Serverless con Gemini vía .env
    ========================================================= */
-function openInspectModal(item) {
-  state.currentDiscovery = item;
-  dom.modalNasaId.textContent = `ID // ${item.nasa_id}`;
-  if (item.image_url) {
-    dom.modalImg.src = item.image_url;
-    dom.modalImg.alt = item.title;
-    dom.modalImg.style.display = 'block';
-  } else {
-    dom.modalImg.removeAttribute('src');
-    dom.modalImg.alt = '';
-    dom.modalImg.style.display = 'none';
-  }
-  dom.modalTitle.textContent = item.title;
-  dom.modalDate.textContent = `FECHA DE REGISTRO: ${item.date}`;
-  dom.modalDesc.textContent = item.description;
 
-  dom.aiResponseBox.innerHTML = `<p class="mono-code">&gt; OBJETIVO FIJADO: <strong>${escapeHTML(item.title)}</strong>.\n&gt; Elige un botón superior o escribe tu pregunta abajo.</p>`;
+let astroChatHistory = [];
+
+function bindAiPresetEvents() {
+  document.querySelectorAll('.ai-preset').forEach((btn) => {
+    btn.onclick = () => {
+      const prompt = btn.dataset.prompt;
+      if (prompt) askAstroAI(prompt);
+    };
+  });
+}
+
+function openAstroIAModal(item = null, isGeneralSupport = false) {
+  astroChatHistory = []; // Reiniciar historial para la nueva sesión
+  state.currentDiscovery = item;
+
+  if (isGeneralSupport || !item) {
+    dom.modalNasaId.textContent = 'SYS // COPILOT-SUPPORT';
+    if (state.apodItem && state.apodItem.image_url) {
+      dom.modalImg.src = state.apodItem.image_url;
+      dom.modalImg.alt = 'COSMOS//BRUT Observatorio';
+      dom.modalImg.style.display = 'block';
+    } else {
+      dom.modalImg.removeAttribute('src');
+      dom.modalImg.style.display = 'none';
+    }
+    dom.modalTitle.textContent = 'ASTRO-IA // CENTRO DE SOPORTE & COPILOTO';
+    dom.modalDate.textContent = 'ESTADO: SISTEMA EN LÍNEA';
+    dom.modalDesc.textContent = 'Copiloto inteligente y asistente de soporte de COSMOS//BRUT. Estoy aquí para guiarte en el uso de la plataforma (Explorador, Bitácora, Cuentas) y resolver cualquier duda astronómica sobre el universo.';
+
+    if (dom.aiQuickPrompts) {
+      dom.aiQuickPrompts.innerHTML = `
+        <button type="button" class="btn-brut btn-small ai-preset btn-accent" data-prompt="¿Cómo funciona esta página y qué funciones tiene COSMOS//BRUT?">
+          ❓ CÓMO FUNCIONA LA PÁGINA
+        </button>
+        <button type="button" class="btn-brut btn-small ai-preset" data-prompt="¿Cómo guardo descubrimientos en mi bitácora y para qué sirve?">
+          📝 USAR LA BITÁCORA
+        </button>
+        <button type="button" class="btn-brut btn-small ai-preset" data-prompt="¿Qué muestra la fotografía astronómica del día (APOD) de hoy?">
+          🌌 EXPLICAR EL APOD DE HOY
+        </button>
+        <button type="button" class="btn-brut btn-small ai-preset" data-prompt="Dame 3 datos científicos fascinantes sobre el universo que deba conocer.">
+          🔭 3 DATOS CÓSMICOS
+        </button>
+      `;
+      bindAiPresetEvents();
+    }
+
+    dom.aiResponseBox.innerHTML = `
+      <div style="line-height: 1.6;">
+        <strong style="color:var(--accent);">[ ASTRO-IA EN LÍNEA ]:</strong><br><br>
+        ¡Saludos, explorador! Soy <strong>ASTRO-IA</strong>, tu copiloto científico y asistente de soporte oficial en <strong>COSMOS//BRUT</strong>.<br><br>
+        ✦ <strong>Soporte de la plataforma:</strong> Pregúntame cómo buscar maravillas de la NASA, cómo funciona tu bitácora personal o cómo registrarte.<br>
+        ✦ <strong>Preguntas sobre el cosmos:</strong> Pregúntame sobre agujeros negros, nebulosas, galaxias, el telescopio James Webb o cualquier misterio astronómico.<br><br>
+        <em>Selecciona una opción rápida arriba o escribe tu duda en el campo inferior.</em>
+      </div>
+    `;
+  } else {
+    dom.modalNasaId.textContent = `ID // ${item.nasa_id}`;
+    if (item.image_url) {
+      dom.modalImg.src = item.image_url;
+      dom.modalImg.alt = item.title;
+      dom.modalImg.style.display = 'block';
+    } else {
+      dom.modalImg.removeAttribute('src');
+      dom.modalImg.style.display = 'none';
+    }
+    dom.modalTitle.textContent = item.title;
+    dom.modalDate.textContent = `FECHA DE REGISTRO: ${item.date}`;
+    dom.modalDesc.textContent = item.description;
+
+    if (dom.aiQuickPrompts) {
+      dom.aiQuickPrompts.innerHTML = `
+        <button type="button" class="btn-brut btn-small ai-preset btn-accent" data-prompt="Explica este descubrimiento espacial de forma fascinante y sencilla en máximo 3 párrafos.">
+          ⚡ EXPLICAR FÁCIL
+        </button>
+        <button type="button" class="btn-brut btn-small ai-preset" data-prompt="Dame 3 datos científicos sorprendentes y exactos sobre este fenómeno astronómico.">
+          🔭 3 DATOS CLAVE
+        </button>
+        <button type="button" class="btn-brut btn-small ai-preset" data-prompt="¿Qué importancia tiene este descubrimiento para la astronomía moderna?">
+          🛰️ IMPORTANCIA
+        </button>
+        <button type="button" class="btn-brut btn-small ai-preset" data-prompt="Traduce al español de forma clara el título y la descripción técnica de este hallazgo.">
+          🌐 TRADUCIR A ESPAÑOL
+        </button>
+        <button type="button" class="btn-brut btn-small ai-preset" data-prompt="¿Cómo puedo guardar este hallazgo en mi bitácora de la página?">
+          ❓ ¿CÓMO GUARDARLO?
+        </button>
+      `;
+      bindAiPresetEvents();
+    }
+
+    dom.aiResponseBox.innerHTML = `
+      <div style="line-height: 1.6;">
+        <strong style="color:var(--accent);">[ ASTRO-IA EN LÍNEA ]:</strong><br><br>
+        Objetivo fijado: <strong>${escapeHTML(item.title)}</strong>.<br><br>
+        Selecciona un análisis rápido arriba o hazme cualquier pregunta sobre este hallazgo o sobre el funcionamiento de la página.
+      </div>
+    `;
+  }
+
   dom.inspectModal.classList.remove('hidden');
+  dom.aiUserQuestion.focus();
+}
+
+function openInspectModal(item) {
+  openAstroIAModal(item, false);
 }
 
 function setAiControlsDisabled(disabled) {
-  dom.aiPresets.forEach((btn) => { btn.disabled = disabled; });
+  document.querySelectorAll('.ai-preset').forEach((btn) => { btn.disabled = disabled; });
   const submitBtn = dom.aiChatForm.querySelector('button[type="submit"]');
   if (submitBtn) submitBtn.disabled = disabled;
 }
 
 async function askAstroAI(promptText) {
-  if (!state.currentDiscovery) return;
+  const cleanPrompt = String(promptText || '').trim();
+  if (!cleanPrompt) return;
 
   setAiControlsDisabled(true);
-  dom.aiResponseBox.innerHTML = `<p class="mono-code">&gt; TRANSMITIENDO DATOS A GEMINI ASTRO-COPILOT...\n&gt; Procesando espectros y contexto científico...</p>`;
+
+  // Mensaje del usuario
+  const userHtml = `
+    <div style="margin-top: 0.8rem; padding: 0.6rem; background: rgba(255,255,255,0.07); border-left: 3px solid var(--accent); line-height: 1.5;">
+      <strong style="color:var(--accent);">&gt; TÚ:</strong> ${escapeHTML(cleanPrompt)}
+    </div>
+    <div id="ai-loading-indicator" style="margin-top: 0.6rem; color: var(--accent-alt); font-size: 0.85rem;">
+      <em>&gt; ASTRO-IA analizando datos con Google Gemini...</em>
+    </div>
+  `;
+  dom.aiResponseBox.insertAdjacentHTML('beforeend', userHtml);
+  dom.aiResponseBox.scrollTop = dom.aiResponseBox.scrollHeight;
 
   try {
+    const payload = {
+      prompt: cleanPrompt,
+      discovery: state.currentDiscovery ? {
+        title: state.currentDiscovery.title,
+        date: state.currentDiscovery.date,
+        description: state.currentDiscovery.description
+      } : null,
+      history: astroChatHistory
+    };
+
     const response = await fetch('/api/astro-ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        prompt: promptText,
-        discovery: {
-          title: state.currentDiscovery.title,
-          date: state.currentDiscovery.date,
-          description: state.currentDiscovery.description
-        }
-      })
+      body: JSON.stringify(payload)
     });
 
-    const rawText = await response.text();
-    let data = {};
-    try {
-      data = rawText ? JSON.parse(rawText) : {};
-    } catch {
-      data = {};
-    }
+    const data = await response.json().catch(() => ({}));
+    document.getElementById('ai-loading-indicator')?.remove();
 
-    if (!response.ok) {
-      throw new Error(
-        data.error ||
-        `Error HTTP ${response.status}. Verifica que el servidor backend (/api/astro-ai) esté activo.`
-      );
-    }
+    if (response.ok && data.reply) {
+      const reply = data.reply;
+      astroChatHistory.push({ role: 'user', text: cleanPrompt });
+      astroChatHistory.push({ role: 'model', text: reply });
 
-    dom.aiResponseBox.innerHTML = `<strong>[ ASTRO-IA ]:</strong>\n\n${escapeHTML(data.reply || '')}`;
+      const replyHtml = `
+        <div style="margin-top: 0.8rem; padding-bottom: 0.8rem; border-bottom: 1px dashed rgba(255,255,255,0.2); line-height: 1.6; white-space: pre-wrap;">
+<strong style="color:var(--accent);">[ ASTRO-IA ]:</strong>
+
+${escapeHTML(reply)}
+        </div>
+      `;
+      dom.aiResponseBox.insertAdjacentHTML('beforeend', replyHtml);
+    } else {
+      const errorMsg = data.error || 'No se pudo obtener respuesta del copiloto espacial.';
+      const errHtml = `
+        <div style="margin-top: 0.8rem; color: #FFAAAA; background: rgba(220,38,38,0.2); padding: 0.75rem; border: 2px solid var(--danger); line-height: 1.5;">
+          <strong style="color:var(--danger)">[ ESTADO DE ASTRO-IA ]:</strong><br>
+          ${escapeHTML(errorMsg)}
+        </div>
+      `;
+      dom.aiResponseBox.insertAdjacentHTML('beforeend', errHtml);
+    }
   } catch (err) {
-    dom.aiResponseBox.innerHTML = `<strong style="color:#FF3B30">[ ERROR DE SISTEMA ]:</strong>\n${escapeHTML(err.message)}\n\nAsegúrate de tener el servidor iniciado y tu GEMINI_API_KEY configurada.`;
+    document.getElementById('ai-loading-indicator')?.remove();
+    const netErrHtml = `
+      <div style="margin-top: 0.8rem; color: var(--danger); background: rgba(220,38,38,0.15); padding: 0.75rem; border: 2px solid var(--danger); line-height: 1.5;">
+        <strong>[ ERROR DE CONEXIÓN ]:</strong> No se pudo conectar con el servidor local de ASTRO-IA.<br>
+        Asegúrate de que el servidor esté en ejecución con <code>npm start</code> y accede desde <code>http://localhost:3000</code>.
+      </div>
+    `;
+    dom.aiResponseBox.insertAdjacentHTML('beforeend', netErrHtml);
   } finally {
     setAiControlsDisabled(false);
+    dom.aiResponseBox.scrollTop = dom.aiResponseBox.scrollHeight;
+    dom.aiUserQuestion.focus();
   }
 }
 

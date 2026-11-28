@@ -46,8 +46,9 @@
     </nav>
 
     <div class="auth-controls">
+      <button id="open-astro-ia-btn" class="btn-brut btn-accent" title="Abrir copiloto y soporte ASTRO-IA">✦ ASTRO IA</button>
       <span id="user-badge" class="user-pill hidden">OPERADOR: INVITADO</span>
-      <button id="open-auth-btn" class="btn-brut btn-accent">ACCESO // ID</button>
+      <button id="open-auth-btn" class="btn-brut">ACCESO // ID</button>
       <button id="logout-btn" class="btn-brut btn-dark hidden">SALIR</button>
     </div>
   </header>
@@ -187,31 +188,34 @@
         <!-- Columna derecha: Módulo de Inteligencia Artificial -->
         <div class="modal-ai-col">
           <div class="ai-header">
-            <span class="tag-acid">✦ ASTRO-IA COPILOT</span>
-            <span class="mono-code">MODELO: GEMINI</span>
+            <span class="tag-acid">✦ ASTRO-IA // COPILOTO & SOPORTE</span>
+            <span class="mono-code" id="ai-status-indicator">ONLINE ✦</span>
           </div>
 
-          <div class="ai-quick-prompts">
-            <button class="btn-brut btn-small ai-preset btn-accent" data-prompt="Traduce al español de forma fiel, clara y comprensible el título y la descripción técnica oficial de este descubrimiento espacial de la NASA.">
-              🌐 TRADUCIR A ESPAÑOL
+          <div class="ai-quick-prompts" id="ai-quick-prompts">
+            <button type="button" class="btn-brut btn-small ai-preset btn-accent" data-prompt="¿Cómo funciona esta página y qué puedo hacer en COSMOS//BRUT?">
+              ❓ CÓMO FUNCIONA LA PÁGINA
             </button>
-            <button class="btn-brut btn-small ai-preset" data-prompt="Explica este descubrimiento espacial de forma fascinante y sencilla en máximo 3 párrafos.">
+            <button type="button" class="btn-brut btn-small ai-preset" data-prompt="¿Cómo guardo descubrimientos en mi bitácora y cómo funciona?">
+              📝 USAR LA BITÁCORA
+            </button>
+            <button type="button" class="btn-brut btn-small ai-preset" data-prompt="Explica este descubrimiento espacial o el cosmos de forma sencilla y fascinante en 3 párrafos.">
               ⚡ EXPLICAR FÁCIL
             </button>
-            <button class="btn-brut btn-small ai-preset" data-prompt="Dame 3 datos científicos sorprendentes y exactos sobre este fenómeno astronómico.">
+            <button type="button" class="btn-brut btn-small ai-preset" data-prompt="Dame 3 datos científicos sorprendentes sobre este hallazgo o sobre el espacio.">
               🔭 3 DATOS CLAVE
             </button>
-            <button class="btn-brut btn-small ai-preset" data-prompt="¿Qué importancia tiene este descubrimiento para la astronomía moderna?">
-              🛰️ IMPORTANCIA
+            <button type="button" class="btn-brut btn-small ai-preset" data-prompt="¿Qué importancia científica tiene este descubrimiento?">
+              🛰️ IMPORTANCIA CIENTÍFICA
             </button>
           </div>
 
           <div id="ai-response-box" class="ai-terminal" aria-live="polite">
-            <p class="mono-code">&gt; SISTEMA LISTO. Selecciona un comando rápido o haz una pregunta sobre este objeto celeste.</p>
+            <p class="mono-code">&gt; ASTRO-IA EN LÍNEA. Haz una pregunta sobre la página o sobre este hallazgo espacial.</p>
           </div>
 
           <form id="ai-chat-form" class="ai-input-form">
-            <input type="text" id="ai-user-question" placeholder="Pregunta algo sobre este hallazgo..." required />
+            <input type="text" id="ai-user-question" placeholder="Escribe tu duda sobre la página o el cosmos..." required />
             <button type="submit" class="btn-brut btn-accent">ENVIAR</button>
           </form>
         </div>

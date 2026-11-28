@@ -44,8 +44,10 @@ function createVercelRes(res) {
     return res;
   };
   res.json = (payload) => {
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.end(JSON.stringify(payload));
+    if (!res.headersSent) {
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify(payload));
+    }
     return res;
   };
   return res;
@@ -74,31 +76,68 @@ function readJsonBody(req) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const urlPath = (req.url || '/').split('?')[0];
+  try {
+    const urlPath = (req.url || '/').split('?')[0];
 
-  if (urlPath === '/api/astro-ai') {
-    req.body = req.method === 'POST' ? await readJsonBody(req) : {};
-    return astroAiHandler(req, createVercelRes(res));
-  }
-
-  const relativePath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
-  const resolvedPath = path.resolve(PUBLIC_DIR, relativePath);
-
-  // Evitar traversal fuera de public/
-  if (!resolvedPath.startsWith(PUBLIC_DIR + path.sep) && resolvedPath !== PUBLIC_DIR) {
-    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-    return res.end('Acceso denegado');
-  }
-
-  fs.readFile(resolvedPath, (err, content) => {
-    if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      return res.end('Archivo no encontrado');
+    if (urlPath === '/api/astro-ai') {
+      try {
+        req.body = req.method === 'POST' ? await readJsonBody(req) : {};
+        await astroAiHandler(req, createVercelRes(res));
+      } catch (handlerErr) {
+        console.error('Error en /api/astro-ai:', handlerErr);
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: 'Error interno: ' + handlerErr.message }));
+        }
+      }
+      return;
     }
-    const ext = path.extname(resolvedPath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-    res.end(content);
-  });
+
+    const relativePath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
+    const resolvedPath = path.resolve(PUBLIC_DIR, relativePath);
+
+    // Evitar traversal fuera de public/
+    if (!resolvedPath.startsWith(PUBLIC_DIR + path.sep) && resolvedPath !== PUBLIC_DIR) {
+      if (!res.headersSent) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Acceso denegado');
+      }
+      return;
+    }
+
+    fs.readFile(resolvedPath, (err, content) => {
+      if (err) {
+        if (!res.headersSent) {
+          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Archivo no encontrado');
+        }
+        return;
+      }
+      const ext = path.extname(resolvedPath).toLowerCase();
+      if (!res.headersSent) {
+        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+        res.end(content);
+      }
+    });
+  } catch (err) {
+    console.error('Error general del servidor:', err);
+    if (!res.headersSent) {
+      res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('Error interno del servidor');
+    }
+  }
+});
+
+server.on('error', (err) => {
+  console.error('Error de socket/servidor HTTP:', err);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('Excepción no controlada capturada:', err);
+});
+
+process.on('unhandledRejection', (reason) => {
+  console.error('Rechazo de promesa no controlado capturado:', reason);
 });
 
 server.listen(PORT, () => {
