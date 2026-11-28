@@ -1,0 +1,16 @@
+# Dependencias y logs
+node_modules/
+npm-debug.log*
+*.log
+
+# Variables de entorno y secretos
+.env
+.env.local
+.env.*.local
+
+# Plataforma Vercel
+.vercel/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

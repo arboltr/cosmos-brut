@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COSMOS//BRUT — Archivo de Maravillas Espaciales</title>
+  <!-- Tipografías Neo-Brutalistas: Display gruesa + Monoespaciada técnica -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- CINTA SUPERIOR DE TELEMETRÍA (MARQUEE ANIMADO) -->
+  <div class="telemetry-bar" aria-hidden="true">
+    <div class="telemetry-track">
+      <span>✦ DEEP SPACE TELEMETRY // NASA OPEN ARCHIVE</span>
+      <span>[ + ] SECTOR: VÍA LÁCTEA — ORIÓN</span>
+      <span>✦ ASTRO-AI COPILOT ONLINE</span>
+      <span>// NEO-BRUTALISM OBSERVATORY v2.6</span>
+      <span>✦ DEEP SPACE TELEMETRY // NASA OPEN ARCHIVE</span>
+      <span>[ + ] SECTOR: VÍA LÁCTEA — ORIÓN</span>
+      <span>✦ ASTRO-AI COPILOT ONLINE</span>
+      <span>// NEO-BRUTALISM OBSERVATORY v2.6</span>
+    </div>
+  </div>
+
+  <!-- CABECERA PRINCIPAL -->
+  <header class="site-header">
+    <div class="brand-box">
+      <!-- Vector propio inspirado en órbitas y estrellas brut -->
+      <svg class="spin-slow" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(-25 16 16)" stroke="currentColor" stroke-width="2.5"/>
+        <ellipse cx="16" cy="16" rx="14" ry="6" transform="rotate(25 16 16)" stroke="currentColor" stroke-width="2.5"/>
+        <circle cx="16" cy="16" r="3.5" fill="var(--accent)"/>
+      </svg>
+      <div>
+        <span class="brand-tag">SYS.OBSERVATORY</span>
+        <h1 class="brand-title">COSMOS//BRUT</h1>
+      </div>
+    </div>
+
+    <nav class="main-nav" aria-label="Navegación principal">
+      <button class="nav-btn active" data-view="explorer">[ 01 ] EXPLORADOR</button>
+      <button class="nav-btn" data-view="logbook">[ 02 ] MI BITÁCORA <span id="saved-count" class="badge">0</span></button>
+    </nav>
+
+    <div class="auth-controls">
+      <span id="user-badge" class="user-pill hidden">OPERADOR: INVITADO</span>
+      <button id="open-auth-btn" class="btn-brut btn-accent">ACCESO // ID</button>
+      <button id="logout-btn" class="btn-brut btn-dark hidden">SALIR</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VISTA 1: EXPLORADOR Y MARAVILLA DEL DÍA -->
+    <section id="view-explorer" class="view-section active">
+      
+      <!-- HERO: MARAVILLA ASTRONÓMICA DEL DÍA (NASA APOD) -->
+      <article class="hero-grid" data-animate="reveal">
+        <div class="hero-info">
+          <div class="meta-strip">
+            <span class="tag-acid">★ DESCUBRIMIENTO DEL DÍA // APOD</span>
+            <span id="apod-date" class="mono-code">FECHA: CARGANDO...</span>
+          </div>
+
+          <h2 id="apod-title" class="hero-heading">SINCRONIZANDO CON TELESCOPIOS ORBITALES...</h2>
+          <p id="apod-explanation" class="hero-desc">
+            Estableciendo enlace con la base de datos oficial de la NASA para recuperar la fotografía astronómica destacada de hoy.
+          </p>
+
+          <!-- Adorno geométrico estilo wireframe -->
+          <div class="wireframe-divider" aria-hidden="true">
+            <div class="hazard-stripes"></div>
+            <span class="mono-code">COORD // 44°N 12°W</span>
+          </div>
+
+          <div class="hero-actions">
+            <button id="apod-inspect-btn" class="btn-brut btn-accent">
+              ANALIZAR CON ASTRO-IA ✦
+            </button>
+            <button id="apod-save-btn" class="btn-brut">
+              + GUARDAR EN BITÁCORA
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-media-frame">
+          <!-- Miras técnicas en las 4 esquinas -->
+          <span class="reticle top-left">[ + ]</span>
+          <span class="reticle top-right">REC ●</span>
+          <span class="reticle bottom-left">RAW_IMG</span>
+          <span class="reticle bottom-right">[ + ]</span>
+
+          <div id="apod-media-container" class="media-box">
+            <div class="skeleton-loader">CALIBRANDO SENSOR ÓPTICO...</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- BARRA DE BÚSQUEDA Y FILTROS DE MARAVILLAS -->
+      <section class="filter-bar" data-animate="reveal">
+        <div class="search-group">
+          <label for="search-input" class="mono-code">BUSCAR ARCHIVO:</label>
+          <div class="search-input-wrap">
+            <input type="text" id="search-input" placeholder="Ej. Nebulosa de Orión, James Webb, Agujero Negro..." />
+            <button id="search-btn" class="btn-brut btn-accent">RASTREAR</button>
+          </div>
+        </div>
+
+        <div class="chips-group" role="group" aria-label="Categorías espaciales">
+          <button class="chip active" data-query="nebula">NEBULOSAS</button>
+          <button class="chip" data-query="james webb">JAMES WEBB</button>
+          <button class="chip" data-query="black hole">AGUJEROS NEGROS</button>
+          <button class="chip" data-query="galaxy">GALAXIAS</button>
+          <button class="chip" data-query="supernova">SUPERNOVAS</button>
+        </div>
+      </section>
+
+      <!-- GRILLA DE RESULTADOS DE LA NASA -->
+      <section aria-labelledby="results-heading">
+        <div class="section-header">
+          <h3 id="results-heading" class="section-title">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z"/>
+            </svg>
+            REGISTROS ENCONTRADOS
+          </h3>
+          <span id="results-status" class="mono-code">ESTADO: LISTO</span>
+        </div>
+
+        <div id="discoveries-grid" class="cards-grid">
+          <!-- Las tarjetas se inyectan dinámicamente desde app.js -->
+        </div>
+      </section>
+    </section>
+
+    <!-- VISTA 2: BITÁCORA PERSONAL (CRUD CON SUPABASE / POSTGRESQL) -->
+    <section id="view-logbook" class="view-section hidden">
+      <div class="logbook-banner">
+        <div>
+          <span class="tag-acid">BASE DE DATOS PERSONAL</span>
+          <h2 class="section-title">BITÁCORA DE HALLAZGOS GUARDADOS</h2>
+          <p class="mono-code">Almacena maravillas del cosmos y redacta tus propias notas de investigación.</p>
+        </div>
+        <!-- Decoración de rejilla perspectiva SVG -->
+        <svg class="grid-emblem" width="120" height="60" viewBox="0 0 120 60" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="116" height="56" stroke="currentColor" stroke-width="2"/>
+          <line x1="2" y1="2" x2="35" y2="20" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="118" y1="2" x2="85" y2="20" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="2" y1="58" x2="35" y2="40" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="118" y1="58" x2="85" y2="40" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="35" y="20" width="50" height="20" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <div id="logbook-empty" class="empty-state">
+        <p class="mono-code">[ ! ] NO HAY REGISTROS EN TU BITÁCORA O NO HAS INICIADO SESIÓN.</p>
+        <button class="btn-brut btn-accent" data-view-jump="explorer">EXPLORAR EL COSMOS</button>
+      </div>
+
+      <div id="logbook-grid" class="cards-grid">
+        <!-- Registros guardados del usuario -->
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE INSPECCIÓN Y COPILOTO ASTRO-IA -->
+  <div id="inspect-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-window modal-large">
+      <div class="modal-header">
+        <span id="modal-nasa-id" class="mono-code">ID // NASA-ARCHIVE</span>
+        <button id="close-inspect-modal" class="btn-brut btn-small">CERRAR [X]</button>
+      </div>
+
+      <div class="modal-body-split">
+        <!-- Columna izquierda: Imagen y ficha técnica -->
+        <div class="modal-visual-col">
+          <div class="modal-img-wrap">
+            <img id="modal-img" alt="" />
+          </div>
+          <h3 id="modal-title" class="modal-heading">TÍTULO DEL HALLAZGO</h3>
+          <p id="modal-date" class="mono-code">FECHA DE CAPTURA</p>
+          <p id="modal-desc" class="modal-description">Descripción oficial...</p>
+        </div>
+
+        <!-- Columna derecha: Módulo de Inteligencia Artificial -->
+        <div class="modal-ai-col">
+          <div class="ai-header">
+            <span class="tag-acid">✦ ASTRO-IA COPILOT</span>
+            <span class="mono-code">MODELO: GEMINI</span>
+          </div>
+
+          <div class="ai-quick-prompts">
+            <button class="btn-brut btn-small ai-preset btn-accent" data-prompt="Traduce al español de forma fiel, clara y comprensible el título y la descripción técnica oficial de este descubrimiento espacial de la NASA.">
+              🌐 TRADUCIR A ESPAÑOL
+            </button>
+            <button class="btn-brut btn-small ai-preset" data-prompt="Explica este descubrimiento espacial de forma fascinante y sencilla en máximo 3 párrafos.">
+              ⚡ EXPLICAR FÁCIL
+            </button>
+            <button class="btn-brut btn-small ai-preset" data-prompt="Dame 3 datos científicos sorprendentes y exactos sobre este fenómeno astronómico.">
+              🔭 3 DATOS CLAVE
+            </button>
+            <button class="btn-brut btn-small ai-preset" data-prompt="¿Qué importancia tiene este descubrimiento para la astronomía moderna?">
+              🛰️ IMPORTANCIA
+            </button>
+          </div>
+
+          <div id="ai-response-box" class="ai-terminal" aria-live="polite">
+            <p class="mono-code">&gt; SISTEMA LISTO. Selecciona un comando rápido o haz una pregunta sobre este objeto celeste.</p>
+          </div>
+
+          <form id="ai-chat-form" class="ai-input-form">
+            <input type="text" id="ai-user-question" placeholder="Pregunta algo sobre este hallazgo..." required />
+            <button type="submit" class="btn-brut btn-accent">ENVIAR</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE AUTENTICACIÓN (LOGIN / REGISTRO) -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-window modal-small">
+      <div class="modal-header">
+        <span class="mono-code">TERMINAL DE SEGURIDAD</span>
+        <button id="close-auth-modal" class="btn-brut btn-small">[X]</button>
+      </div>
+
+      <div class="modal-body-pad">
+        <h3 id="auth-title" class="modal-heading">IDENTIFICACIÓN DE OPERADOR</h3>
+        <p class="mono-code">Inicia sesión o crea tu cuenta para sincronizar tu bitácora en la nube.</p>
+
+        <form id="auth-form" class="brut-form">
+          <label class="mono-code" for="auth-email">CORREO ELECTRÓNICO</label>
+          <input type="email" id="auth-email" placeholder="explorador@cosmos.edu" required />
+
+          <label class="mono-code" for="auth-password">CONTRASEÑA</label>
+          <input type="password" id="auth-password" placeholder="Mínimo 6 caracteres" minlength="6" required />
+
+          <p id="auth-feedback" class="mono-code feedback-msg"></p>
+
+          <div class="auth-btn-row">
+            <button type="submit" data-mode="login" class="btn-brut btn-accent">INICIAR SESIÓN</button>
+            <button type="button" id="register-btn" class="btn-brut">CREAR CUENTA</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER TÉCNICO -->
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <strong>COSMOS//BRUT</strong> — Proyecto Full Stack de Divulgación Astronómica.
+      </div>
+      <div class="mono-code">
+        DATOS: NASA OPEN APIS // IA: GOOGLE GEMINI // DB: SUPABASE POSTGRESQL
+      </div>
+    </div>
+  </footer>
+
+  <!-- SDK de Supabase (CDN) y lógica principal -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
